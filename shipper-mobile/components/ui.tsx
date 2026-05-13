@@ -123,7 +123,7 @@ export function Input({
         style={[
           styles.input,
           multiline && { height: (numberOfLines ?? 3) * 24, textAlignVertical: 'top' },
-          error && { borderColor: Colors.error },
+          error ? { borderColor: Colors.error } : undefined,
         ]}
       />
       {error && <Text style={styles.inputError}>{error}</Text>}

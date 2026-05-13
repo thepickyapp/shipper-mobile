@@ -110,6 +110,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.primary,
     borderColor: Colors.primary,
   },
+  bubbleTheirs: {
+    alignSelf: 'flex-start',
+  },
   bubbleText: { fontSize: 16, color: Colors.text, lineHeight: 22 },
   bubbleTextMine: { color: '#fff' },
   bubbleTime: { fontSize: 11, color: Colors.textMuted, marginTop: 2, alignSelf: 'flex-end' },

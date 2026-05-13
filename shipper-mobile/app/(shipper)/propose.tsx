@@ -84,7 +84,7 @@ export default function Propose() {
 
   const daterA = daters?.find((d) => d.userId === selectedA)
   const daterB = daters?.find((d) => d.userId === selectedB)
-  const canPropose = selectedA && selectedB && selectedA !== selectedB
+  const canPropose = Boolean(selectedA && selectedB && selectedA !== selectedB)
 
   const sorted = [...(daters ?? [])].sort((a, b) => b.incomingTagCount - a.incomingTagCount)
 
@@ -96,14 +96,14 @@ export default function Propose() {
           <Text style={styles.builderTitle}>New Proposal</Text>
 
           <View style={styles.pairPreview}>
-            <View style={[styles.pairSlot, selectedA && styles.pairSlotFilled]}>
+            <View style={[styles.pairSlot, selectedA ? styles.pairSlotFilled : undefined]}>
               <Text style={styles.pairSlotLabel}>Person A</Text>
               <Text style={styles.pairSlotName} numberOfLines={1}>
                 {daterA?.displayName ?? 'Select below'}
               </Text>
             </View>
             <Text style={styles.pairArrow}>💝</Text>
-            <View style={[styles.pairSlot, selectedB && styles.pairSlotFilled]}>
+            <View style={[styles.pairSlot, selectedB ? styles.pairSlotFilled : undefined]}>
               <Text style={styles.pairSlotLabel}>Person B</Text>
               <Text style={styles.pairSlotName} numberOfLines={1}>
                 {daterB?.displayName ?? 'Select below'}
@@ -211,7 +211,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   listTitle: {
-    fontSize: 16,
     fontWeight: '700',
     color: Colors.textSecondary,
     marginBottom: Spacing.md,
