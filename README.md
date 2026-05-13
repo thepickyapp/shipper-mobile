@@ -1,7 +1,6 @@
-[README.md](https://github.com/user-attachments/files/27659991/README.md)
-# picky-mobile
+# shipper-mobile
 
-React Native (Expo) app for Picky — iOS, Android, and web from one codebase.
+React Native (Expo) app for Shipper — iOS, Android, and web from one codebase.
 
 ---
 
@@ -20,23 +19,19 @@ React Native (Expo) app for Picky — iOS, Android, and web from one codebase.
 - Node.js 20+
 - npm
 - [Expo Go](https://expo.dev/go) on your phone, or an iOS/Android simulator
-- [picky-api](https://github.com/thepickyapp/picky-api) running locally
+- [shipper-api](https://github.com/theshipperapp/shipper-api) running locally
 
 ---
 
 ## Setup
 
 ```bash
+cd shipper-mobile
 npm install
 
 # Point the app at your local API
 cp .env.example .env
-# edit .env → EXPO_PUBLIC_API_URL=http://localhost:8080
-```
-
-`.env.example`:
-```
-EXPO_PUBLIC_API_URL=http://localhost:8080
+# edit .env -> EXPO_PUBLIC_API_URL=http://localhost:8080
 ```
 
 ---
@@ -44,6 +39,7 @@ EXPO_PUBLIC_API_URL=http://localhost:8080
 ## Running
 
 ```bash
+cd shipper-mobile
 npx expo start
 ```
 
@@ -61,30 +57,31 @@ npx expo start
 ## Project structure
 
 ```
-app/
-├── _layout.tsx          Root layout (QueryClient provider)
-├── index.tsx            Auth gate — redirects to correct tab group
-├── (auth)/              Welcome, register, login
-├── (dater)/             Browse, profile detail, proposals, matches, own profile
-├── (picker)/            Enriched browse, dater detail, propose, history, own profile
-├── (admin)/             Report queue, user moderation
-└── chat/
-    └── [matchId].tsx    1:1 chat (3 s polling)
-
-components/
-└── ui.tsx               Button, Input, Card, ProfileCard, TagChip, Screen, EmptyState
-
-constants/
-└── theme.ts             Colors, typography, spacing, radii, shadows
-
-services/
-└── api.ts               Axios client + all API call functions
-
-store/
-└── auth.ts              JWT storage shim (SecureStore on native, localStorage on web)
-
-types/
-└── index.ts             Shared TypeScript types
+shipper-mobile/
+├── app/
+│   ├── _layout.tsx       Root layout (QueryClient provider)
+│   ├── index.tsx         Auth gate — redirects to correct tab group
+│   ├── (auth)/           Welcome, register, login
+│   ├── (dater)/          Browse, profile detail, proposals, matches, own profile
+│   ├── (shipper)/        Enriched browse, dater detail, propose, history, own profile
+│   ├── (admin)/          Report queue, user moderation
+│   └── chat/
+│       └── [matchId].tsx 1:1 chat (3 s polling)
+│
+├── components/
+│   └── ui.tsx            Button, Input, Card, ProfileCard, TagChip, Screen, EmptyState
+│
+├── constants/
+│   └── theme.ts          Colors, typography, spacing, radii, shadows
+│
+├── services/
+│   └── api.ts            Axios client + all API call functions
+│
+├── store/
+│   └── auth.ts           JWT storage shim (SecureStore on native, localStorage on web)
+│
+└── types/
+    └── index.ts          Shared TypeScript types
 ```
 
 ---
@@ -101,14 +98,14 @@ types/
 | Own profile + settings | `/(dater)/profile` |
 | Chat | `/chat/[matchId]` |
 
-### Picker
+### Shipper
 | Screen | Route |
 |---|---|
-| Enriched dater browse | `/(picker)/browse` |
-| Dater detail + propose | `/(picker)/[userId]` |
-| Create proposal (pair selector) | `/(picker)/propose` |
-| Proposal history | `/(picker)/history` |
-| Own profile + settings | `/(picker)/profile` |
+| Enriched dater browse | `/(shipper)/browse` |
+| Dater detail + propose | `/(shipper)/[userId]` |
+| Create proposal (pair selector) | `/(shipper)/propose` |
+| Proposal history | `/(shipper)/history` |
+| Own profile + settings | `/(shipper)/profile` |
 
 ### Admin
 | Screen | Route |

@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Shipper",
+    "slug": "shipper",
+    "version": "1.0.0",
+    "scheme": "shipper",
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "android": {
+      "package": "com.shipper.app"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.shipper.app"
+    }
+  }
+}
