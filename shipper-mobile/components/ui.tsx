@@ -204,23 +204,23 @@ export function Screen({ children, style }: { children: React.ReactNode; style?:
   return <View style={[styles.screen, style]}>{children}</View>
 }
 
-// ── Tag chip ──────────────────────────────────────────────────
+// ── Flag chip ──────────────────────────────────────────────────
 
-interface TagChipProps {
+interface FlagChipProps {
   label: string
   onRemove?: () => void
   variant?: 'default' | 'shipper'
 }
 
-export function TagChip({ label, onRemove, variant = 'default' }: TagChipProps) {
+export function FlagChip({ label, onRemove, variant = 'default' }: FlagChipProps) {
   return (
-    <View style={[styles.tagChip, variant === 'shipper' && styles.tagChipShipper]}>
-      <Text style={[styles.tagChipText, variant === 'shipper' && styles.tagChipTextShipper]}>
+    <View style={[styles.flagChip, variant === 'shipper' && styles.flagChipShipper]}>
+      <Text style={[styles.flagChipText, variant === 'shipper' && styles.flagChipTextShipper]}>
         {label}
       </Text>
       {onRemove && (
-        <TouchableOpacity onPress={onRemove} style={styles.tagChipRemove}>
-          <Text style={styles.tagChipRemoveText}>×</Text>
+        <TouchableOpacity onPress={onRemove} style={styles.flagChipRemove}>
+          <Text style={styles.flagChipRemoveText}>×</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  tagChip: {
+  flagChip: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: Colors.surfaceRaised,
@@ -362,22 +362,22 @@ const styles = StyleSheet.create({
     marginRight: Spacing.xs,
     marginBottom: Spacing.xs,
   },
-  tagChipShipper: {
+  flagChipShipper: {
     backgroundColor: Colors.shipperLight,
     borderColor: Colors.shipperAccent,
   },
-  tagChipText: {
+  flagChipText: {
     fontSize: 13,
     color: Colors.primary,
     fontWeight: '600',
   },
-  tagChipTextShipper: {
+  flagChipTextShipper: {
     color: Colors.shipperAccent,
   },
-  tagChipRemove: {
+  flagChipRemove: {
     marginLeft: 4,
   },
-  tagChipRemoveText: {
+  flagChipRemoveText: {
     fontSize: 16,
     color: Colors.textMuted,
     lineHeight: 16,

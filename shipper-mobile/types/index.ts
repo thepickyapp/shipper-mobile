@@ -46,10 +46,10 @@ export interface DaterProfileDto {
 }
 
 export interface DaterProfileShipperDto extends DaterProfileDto {
-  outgoingTagCount: number
-  incomingTagCount: number
-  incomingTags: TagDto[]
-  mutualTagScore?: number
+  outgoingFlagCount: number
+  incomingFlagCount: number
+  incomingFlags: FlagDto[]
+  mutualFlagScore?: number
 }
 
 export interface ShipperProfileDto {
@@ -58,20 +58,20 @@ export interface ShipperProfileDto {
   bio: string | null
 }
 
-export interface TagDto {
+export interface FlagDto {
   id: string
   name: string
   category: string | null
 }
 
-export interface TagPlacementResponse {
+export interface FlagPlacementResponse {
   id: string
   toUserId: string
-  tag: TagDto
+  flag: FlagDto
   createdAt: string
 }
 
-export interface TagBankStatus {
+export interface FlagBankStatus {
   used: number
   max: number
   remaining: number

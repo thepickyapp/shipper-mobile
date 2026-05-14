@@ -69,7 +69,7 @@ shipper-mobile/
 │       └── [matchId].tsx 1:1 chat (3 s polling)
 │
 ├── components/
-│   └── ui.tsx            Button, Input, Card, ProfileCard, TagChip, Screen, EmptyState
+│   └── ui.tsx            Button, Input, Card, ProfileCard, FlagChip, Screen, EmptyState
 │
 ├── constants/
 │   └── theme.ts          Colors, typography, spacing, radii, shadows
@@ -92,7 +92,7 @@ shipper-mobile/
 | Screen | Route |
 |---|---|
 | Browse daters | `/(dater)/browse` |
-| Dater profile detail + tag UI | `/(dater)/[userId]` |
+| Dater profile detail + flag UI | `/(dater)/[userId]` |
 | Incoming proposals | `/(dater)/proposals` |
 | Matches | `/(dater)/matches` |
 | Own profile + settings | `/(dater)/profile` |

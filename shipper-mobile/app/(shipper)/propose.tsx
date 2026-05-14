@@ -7,7 +7,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { shipperBrowseApi, suggestionApi } from '../../services/api'
 import { DaterProfileShipperDto } from '../../types'
-import { Button, Screen, TagChip } from '../../components/ui'
+import { Button, Screen, FlagChip } from '../../components/ui'
 import { Colors, Spacing, Radii, Shadow } from '../../constants/theme'
 
 function SelectableDaterCard({
@@ -35,9 +35,9 @@ function SelectableDaterCard({
         <Text style={styles.daterSub} numberOfLines={1}>
           {item.seeking ? `Seeking ${item.seeking}` : item.location ?? ''}
         </Text>
-        <View style={styles.daterTags}>
-          {item.incomingTags.slice(0, 3).map((t) => (
-            <TagChip key={t.id} label={t.name} variant="shipper" />
+        <View style={styles.daterFlags}>
+          {item.incomingFlags.slice(0, 3).map((t) => (
+            <FlagChip key={t.id} label={t.name} variant="shipper" />
           ))}
         </View>
       </View>
@@ -86,7 +86,7 @@ export default function Propose() {
   const daterB = daters?.find((d) => d.userId === selectedB)
   const canPropose = Boolean(selectedA && selectedB && selectedA !== selectedB)
 
-  const sorted = [...(daters ?? [])].sort((a, b) => b.incomingTagCount - a.incomingTagCount)
+  const sorted = [...(daters ?? [])].sort((a, b) => b.incomingFlagCount - a.incomingFlagCount)
 
   return (
     <Screen>
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
   daterAvatarText: { fontSize: 18, fontWeight: '800', color: Colors.shipperAccent },
   daterName: { fontSize: 16, fontWeight: '700', color: Colors.text },
   daterSub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2, marginBottom: 6 },
-  daterTags: { flexDirection: 'row', flexWrap: 'wrap' },
+  daterFlags: { flexDirection: 'row', flexWrap: 'wrap' },
   slotBadge: {
     width: 28,
     height: 28,
