@@ -20,40 +20,40 @@ function statusCopy(status?: DaterVerificationStatus) {
   switch (status) {
     case 'VERIFIED':
       return {
-        title: 'You are verified',
-        body: 'Your profile now shows a verified badge to other daters and shippers.',
+        title: 'You are verified and subscribed',
+        body: 'Your active subscription keeps verification enabled, so your profile shows a verified badge to other daters and shippers.',
         badge: 'Verified',
         cta: 'Verified',
       }
     case 'PENDING_REVIEW':
       return {
         title: 'Verification is in review',
-        body: 'Payment is complete. We will update your profile once the review is finished.',
+        body: 'Your subscription payment is active. We will update your profile once verification review is finished.',
         badge: 'In review',
         cta: 'Refresh Status',
       }
     case 'PENDING_PAYMENT':
       return {
-        title: 'Payment still pending',
-        body: 'Finish checkout to start the verification review.',
-        badge: 'Payment pending',
-        cta: 'Continue to Payment',
+        title: 'Subscription payment pending',
+        body: 'Finish checkout to activate your subscription and begin verification review.',
+        badge: 'Subscription pending',
+        cta: 'Continue Subscription',
       }
     case 'REJECTED':
       return {
         title: 'Verification needs attention',
-        body: 'Your last verification attempt was not approved. You can restart the process when you are ready.',
+        body: 'Your last verification attempt was not approved. A subscription requires verification, so restart the process when you are ready.',
         badge: 'Needs attention',
-        cta: 'Restart Verification',
+        cta: 'Restart Subscription',
       }
     case 'PAYMENT_REQUIRED':
     case 'UNVERIFIED':
     default:
       return {
-        title: 'Get verified',
-        body: 'Verification is optional and requires a one-time payment. Checkout is handled securely before your profile is reviewed.',
-        badge: 'Not verified',
-        cta: 'Start Verification',
+        title: 'Subscribe to get verified',
+        body: 'Verification and payment are tied together. To be verified, you must subscribe; to stay subscribed, your profile must complete verification.',
+        badge: 'Not subscribed',
+        cta: 'Start Subscription',
       }
   }
 }
@@ -73,9 +73,9 @@ export default function DaterVerification() {
       qc.invalidateQueries({ queryKey: ['daters'] })
       qc.invalidateQueries({ queryKey: ['shipper-daters'] })
       refetch()
-      Alert.alert('Payment received', 'We are refreshing your verification status.')
+      Alert.alert('Subscription started', 'We are refreshing your verification status.')
     } else if (params.verificationResult === 'cancelled') {
-      Alert.alert('Checkout cancelled', 'You can restart verification whenever you are ready.')
+      Alert.alert('Checkout cancelled', 'You can restart the subscription and verification process whenever you are ready.')
     }
   }, [params.verificationResult, qc, refetch])
 
@@ -87,13 +87,13 @@ export default function DaterVerification() {
     onSuccess: async (result) => {
       const checkoutUrl = result.checkoutUrl ?? result.url
       if (!checkoutUrl) {
-        Alert.alert('Verification unavailable', 'The server did not return a checkout link.')
+        Alert.alert('Subscription unavailable', 'The server did not return a checkout link.')
         return
       }
       await NativeLinking.openURL(checkoutUrl)
     },
     onError: (e: any) => {
-      Alert.alert('Error', e.response?.data?.message ?? 'Could not start verification')
+      Alert.alert('Error', e.response?.data?.message ?? 'Could not start subscription checkout')
     },
   })
 
@@ -115,7 +115,7 @@ export default function DaterVerification() {
       <View style={styles.container}>
         <Text style={styles.title}>Profile Verification</Text>
         <Text style={styles.sub}>
-          Add trust to your dater profile with a paid verification review.
+          Verification is included with the dater subscription and is required for subscribed status.
         </Text>
 
         <Card style={styles.heroCard}>
@@ -127,10 +127,24 @@ export default function DaterVerification() {
           <Text style={styles.cardTitle}>{copy.title}</Text>
           <Text style={styles.cardBody}>{copy.body}</Text>
 
-          {data?.priceLabel && (
+          {(data?.subscriptionLabel || data?.priceLabel) && (
             <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Verification fee</Text>
-              <Text style={styles.priceValue}>{data.priceLabel}</Text>
+              <Text style={styles.priceLabel}>Subscription</Text>
+              <Text style={styles.priceValue}>{data.subscriptionLabel ?? data.priceLabel}</Text>
+            </View>
+          )}
+
+          {data?.subscriptionStatus && (
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Subscription status</Text>
+              <Text style={styles.metaValue}>{data.subscriptionStatus.replace('_', ' ')}</Text>
+            </View>
+          )}
+
+          {data?.currentPeriodEnd && (
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Renews through</Text>
+              <Text style={styles.metaValue}>{new Date(data.currentPeriodEnd).toLocaleDateString()}</Text>
             </View>
           )}
 
@@ -151,10 +165,11 @@ export default function DaterVerification() {
         </Card>
 
         <Card style={styles.infoCard}>
-          <Text style={styles.infoTitle}>What happens next?</Text>
-          <Text style={styles.infoItem}>1. Pay the verification fee through secure checkout.</Text>
-          <Text style={styles.infoItem}>2. The backend confirms payment and starts the review.</Text>
-          <Text style={styles.infoItem}>3. Approved daters show a verified badge on their profile.</Text>
+          <Text style={styles.infoTitle}>How subscription verification works</Text>
+          <Text style={styles.infoItem}>1. Start the dater verification subscription through secure checkout.</Text>
+          <Text style={styles.infoItem}>2. Subscription payment unlocks the verification review.</Text>
+          <Text style={styles.infoItem}>3. Your subscription stays valid only while your dater profile is verified.</Text>
+          <Text style={styles.infoItem}>4. Verified subscribers show a verified badge on their profile.</Text>
         </Card>
 
         <Button
@@ -200,6 +215,14 @@ const styles = StyleSheet.create({
   },
   priceLabel: { fontSize: 14, color: Colors.textSecondary, fontWeight: '600' },
   priceValue: { fontSize: 18, color: Colors.text, fontWeight: '800' },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: Spacing.sm,
+  },
+  metaLabel: { fontSize: 13, color: Colors.textSecondary, fontWeight: '600' },
+  metaValue: { fontSize: 13, color: Colors.text, fontWeight: '800', textTransform: 'capitalize' },
   notice: {
     backgroundColor: Colors.surfaceRaised,
     borderRadius: Radii.md,

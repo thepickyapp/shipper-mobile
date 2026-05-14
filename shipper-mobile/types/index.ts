@@ -12,6 +12,12 @@ export type DaterVerificationStatus =
   | 'PENDING_REVIEW'
   | 'VERIFIED'
   | 'REJECTED'
+export type DaterSubscriptionStatus =
+  | 'INACTIVE'
+  | 'INCOMPLETE'
+  | 'ACTIVE'
+  | 'PAST_DUE'
+  | 'CANCELED'
 
 export interface AuthResponse {
   token: string
@@ -88,13 +94,16 @@ export interface FlagBankStatus {
 
 export interface DaterVerificationDto {
   status: DaterVerificationStatus
+  subscriptionStatus?: DaterSubscriptionStatus | null
   checkoutUrl?: string | null
   verifiedAt?: string | null
   submittedAt?: string | null
   paidAt?: string | null
+  currentPeriodEnd?: string | null
   rejectedAt?: string | null
   rejectionReason?: string | null
   priceLabel?: string | null
+  subscriptionLabel?: string | null
 }
 
 export interface VerificationCheckoutResponse {

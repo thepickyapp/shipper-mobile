@@ -63,8 +63,8 @@ export default function DaterProfile() {
               <Text style={styles.verificationTitle}>Dater Verification</Text>
               <Text style={styles.verificationSub}>
                 {isVerified
-                  ? 'Your profile is showing a verified badge.'
-                  : 'Optional paid verification helps build trust.'}
+                  ? 'Your subscription is active and your verified badge is showing.'
+                  : 'Subscribe to start verification. Subscription requires approval.'}
               </Text>
             </View>
             <View style={[styles.statusPill, isVerified && styles.statusPillVerified]}>
@@ -74,7 +74,7 @@ export default function DaterProfile() {
             </View>
           </View>
           <Button
-            label={isVerified ? 'View Verification' : 'Get Verified'}
+            label={isVerified ? 'View Subscription' : 'Subscribe to Verify'}
             variant={isVerified ? 'secondary' : 'primary'}
             onPress={() => router.push('/(dater)/verification')}
           />
