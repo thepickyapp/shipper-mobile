@@ -5,15 +5,15 @@ import {
 } from 'react-native'
 import { useLocalSearchParams, router } from 'expo-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { browseApi, tagApi, reportApi } from '../../services/api'
-import { DaterProfileDto, TagDto, TagPlacementResponse } from '../../types'
-import { Button, TagChip, Card, Divider, Screen } from '../../components/ui'
+import { browseApi, flagApi, reportApi } from '../../services/api'
+import { DaterProfileDto, FlagDto, FlagPlacementResponse } from '../../types'
+import { Button, FlagChip, Card, Divider, Screen } from '../../components/ui'
 import { Colors, Spacing, Radii } from '../../constants/theme'
 
 export default function DaterDetail() {
   const { userId } = useLocalSearchParams<{ userId: string }>()
   const qc = useQueryClient()
-  const [tagModalVisible, setTagModalVisible] = useState(false)
+  const [flagModalVisible, setFlagModalVisible] = useState(false)
 
   const { data: profile } = useQuery({
     queryKey: ['dater', userId],
@@ -21,37 +21,37 @@ export default function DaterDetail() {
   })
 
   const { data: dictionary } = useQuery({
-    queryKey: ['tag-dictionary'],
-    queryFn: () => tagApi.getDictionary().then((r) => r.data as TagDto[]),
-    enabled: tagModalVisible,
+    queryKey: ['flag-dictionary'],
+    queryFn: () => flagApi.getDictionary().then((r) => r.data as FlagDto[]),
+    enabled: flagModalVisible,
   })
 
   const { data: outgoing } = useQuery({
-    queryKey: ['my-tags'],
-    queryFn: () => tagApi.getMyOutgoing().then((r) => r.data as TagPlacementResponse[]),
+    queryKey: ['my-flags'],
+    queryFn: () => flagApi.getMyOutgoing().then((r) => r.data as FlagPlacementResponse[]),
   })
 
   const { data: bank } = useQuery({
-    queryKey: ['tag-bank'],
-    queryFn: () => tagApi.getBankStatus().then((r) => r.data),
+    queryKey: ['flag-bank'],
+    queryFn: () => flagApi.getBankStatus().then((r) => r.data),
   })
 
-  const tagsOnThisUser = outgoing?.filter((t) => t.toUserId === userId) ?? []
+  const flagsOnThisUser = outgoing?.filter((t) => t.toUserId === userId) ?? []
 
   const placeMutation = useMutation({
-    mutationFn: (tagId: string) => tagApi.placeTag(userId, tagId),
+    mutationFn: (flagId: string) => flagApi.placeFlag(userId, flagId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['my-tags'] })
-      qc.invalidateQueries({ queryKey: ['tag-bank'] })
+      qc.invalidateQueries({ queryKey: ['my-flags'] })
+      qc.invalidateQueries({ queryKey: ['flag-bank'] })
     },
-    onError: (e: any) => Alert.alert('Error', e.response?.data?.message ?? 'Failed to tag'),
+    onError: (e: any) => Alert.alert('Error', e.response?.data?.message ?? 'Failed to flag'),
   })
 
   const removeMutation = useMutation({
-    mutationFn: (tagId: string) => tagApi.removeTag(userId, tagId),
+    mutationFn: (flagId: string) => flagApi.removeFlag(userId, flagId),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['my-tags'] })
-      qc.invalidateQueries({ queryKey: ['tag-bank'] })
+      qc.invalidateQueries({ queryKey: ['my-flags'] })
+      qc.invalidateQueries({ queryKey: ['flag-bank'] })
     },
   })
 
@@ -63,7 +63,7 @@ export default function DaterDetail() {
 
   if (!profile) return null
 
-  const hasTagged = (tagId: string) => tagsOnThisUser.some((t) => t.tag.id === tagId)
+  const hasFlagged = (flagId: string) => flagsOnThisUser.some((t) => t.flag.id === flagId)
 
   return (
     <Screen>
@@ -108,10 +108,10 @@ export default function DaterDetail() {
             ))}
         </Card>
 
-        {/* Taste tags */}
-        <View style={styles.tagSection}>
-          <View style={styles.tagHeader}>
-            <Text style={styles.tagTitle}>Your Taste Tags</Text>
+        {/* Taste flags */}
+        <View style={styles.flagSection}>
+          <View style={styles.flagHeader}>
+            <Text style={styles.flagTitle}>Your Taste Flags</Text>
             {bank && (
               <Text style={styles.bankText}>
                 {bank.remaining}/{bank.max} left
@@ -119,19 +119,19 @@ export default function DaterDetail() {
             )}
           </View>
 
-          <View style={styles.tagRow}>
-            {tagsOnThisUser.map((t) => (
-              <TagChip
+          <View style={styles.flagRow}>
+            {flagsOnThisUser.map((t) => (
+              <FlagChip
                 key={t.id}
-                label={t.tag.name}
-                onRemove={() => removeMutation.mutate(t.tag.id)}
+                label={t.flag.name}
+                onRemove={() => removeMutation.mutate(t.flag.id)}
               />
             ))}
             <TouchableOpacity
-              onPress={() => setTagModalVisible(true)}
-              style={styles.addTagBtn}
+              onPress={() => setFlagModalVisible(true)}
+              style={styles.addFlagBtn}
             >
-              <Text style={styles.addTagText}>+ Add tag</Text>
+              <Text style={styles.addFlagText}>+ Add flag</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -147,12 +147,12 @@ export default function DaterDetail() {
         />
       </ScrollView>
 
-      {/* Tag selector modal */}
-      <Modal visible={tagModalVisible} animationType="slide" presentationStyle="pageSheet">
+      {/* Flag selector modal */}
+      <Modal visible={flagModalVisible} animationType="slide" presentationStyle="pageSheet">
         <View style={styles.modal}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>Add Taste Tag</Text>
-            <TouchableOpacity onPress={() => setTagModalVisible(false)}>
+            <Text style={styles.modalTitle}>Add Taste Flag</Text>
+            <TouchableOpacity onPress={() => setFlagModalVisible(false)}>
               <Text style={styles.modalClose}>Done</Text>
             </TouchableOpacity>
           </View>
@@ -161,7 +161,7 @@ export default function DaterDetail() {
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.modalList}
             renderItem={({ item }) => {
-              const placed = hasTagged(item.id)
+              const placed = hasFlagged(item.id)
               return (
                 <TouchableOpacity
                   style={[styles.dictItem, placed && styles.dictItemPlaced]}
@@ -203,12 +203,12 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
   detailKey: { fontSize: 14, color: Colors.textSecondary, fontWeight: '600' },
   detailVal: { fontSize: 14, color: Colors.text, maxWidth: '60%', textAlign: 'right' },
-  tagSection: { paddingHorizontal: Spacing.md, marginBottom: Spacing.md },
-  tagHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
-  tagTitle: { fontSize: 16, fontWeight: '700', color: Colors.text },
+  flagSection: { paddingHorizontal: Spacing.md, marginBottom: Spacing.md },
+  flagHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: Spacing.sm },
+  flagTitle: { fontSize: 16, fontWeight: '700', color: Colors.text },
   bankText: { fontSize: 13, color: Colors.textMuted },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
-  addTagBtn: {
+  flagRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  addFlagBtn: {
     borderRadius: Radii.full,
     paddingHorizontal: Spacing.sm + 2,
     paddingVertical: Spacing.xs + 1,
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
     marginRight: Spacing.xs,
     marginBottom: Spacing.xs,
   },
-  addTagText: { fontSize: 13, color: Colors.primaryLight, fontWeight: '600' },
+  addFlagText: { fontSize: 13, color: Colors.primaryLight, fontWeight: '600' },
   modal: { flex: 1, backgroundColor: Colors.background },
   modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: Spacing.lg, borderBottomWidth: 1, borderColor: Colors.borderLight },
   modalTitle: { fontSize: 20, fontWeight: '800', color: Colors.text },

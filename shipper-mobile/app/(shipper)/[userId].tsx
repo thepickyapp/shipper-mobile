@@ -8,7 +8,7 @@ import { useLocalSearchParams, router } from 'expo-router'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { shipperBrowseApi, shipperBrowseApi as pb, suggestionApi, reportApi } from '../../services/api'
 import { DaterProfileShipperDto } from '../../types'
-import { Button, TagChip, Card, Divider, Screen } from '../../components/ui'
+import { Button, FlagChip, Card, Divider, Screen } from '../../components/ui'
 import { Colors, Spacing, Radii } from '../../constants/theme'
 
 export default function ShipperDaterDetail() {
@@ -69,22 +69,22 @@ export default function ShipperDaterDetail() {
         {/* Shipper-only stats */}
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
-            <Text style={styles.statNum}>{profile.incomingTagCount}</Text>
-            <Text style={styles.statLabel}>Tags on them</Text>
+            <Text style={styles.statNum}>{profile.incomingFlagCount}</Text>
+            <Text style={styles.statLabel}>Flags on them</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={styles.statNum}>{profile.outgoingTagCount}</Text>
-            <Text style={styles.statLabel}>Tags they placed</Text>
+            <Text style={styles.statNum}>{profile.outgoingFlagCount}</Text>
+            <Text style={styles.statLabel}>Flags they placed</Text>
           </View>
         </View>
 
-        {/* Incoming tags (shipper-only signal) */}
-        {profile.incomingTags.length > 0 && (
+        {/* Incoming flags (shipper-only signal) */}
+        {profile.incomingFlags.length > 0 && (
           <Card>
-            <Text style={styles.sectionLabel}>Community Taste Tags</Text>
-            <View style={styles.tagRow}>
-              {profile.incomingTags.map((t) => (
-                <TagChip key={t.id} label={t.name} variant="shipper" />
+            <Text style={styles.sectionLabel}>Community Taste Flags</Text>
+            <View style={styles.flagRow}>
+              {profile.incomingFlags.map((t) => (
+                <FlagChip key={t.id} label={t.name} variant="shipper" />
               ))}
             </View>
           </Card>
@@ -213,7 +213,7 @@ const styles = StyleSheet.create({
   statNum: { fontSize: 28, fontWeight: '800', color: Colors.shipperAccent },
   statLabel: { fontSize: 12, color: Colors.shipperAccent, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 2 },
   sectionLabel: { fontSize: 12, fontWeight: '700', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8 },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap' },
+  flagRow: { flexDirection: 'row', flexWrap: 'wrap' },
   bio: { fontSize: 15, color: Colors.text, lineHeight: 23 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
   detailKey: { fontSize: 14, color: Colors.textSecondary, fontWeight: '600' },

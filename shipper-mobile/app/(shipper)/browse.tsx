@@ -8,7 +8,7 @@ import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
 import { shipperBrowseApi } from '../../services/api'
 import { DaterProfileShipperDto } from '../../types'
-import { Card, Screen, TagChip, EmptyState } from '../../components/ui'
+import { Card, Screen, FlagChip, EmptyState } from '../../components/ui'
 import { Colors, Spacing, Radii, Shadow } from '../../constants/theme'
 
 function DaterShipperCard({
@@ -30,10 +30,10 @@ function DaterShipperCard({
             <Text style={styles.cardName}>{item.displayName}</Text>
             {item.location && <Text style={styles.cardSub}>{item.location}</Text>}
           </View>
-          {/* Tag score pill */}
+          {/* Flag score pill */}
           <View style={styles.scorePill}>
-            <Text style={styles.scoreNum}>{item.incomingTagCount}</Text>
-            <Text style={styles.scoreLabel}>tags</Text>
+            <Text style={styles.scoreNum}>{item.incomingFlagCount}</Text>
+            <Text style={styles.scoreLabel}>flags</Text>
           </View>
         </View>
 
@@ -42,14 +42,14 @@ function DaterShipperCard({
           <Text style={styles.cardBio} numberOfLines={2}>{item.bio}</Text>
         )}
 
-        {/* Incoming tags (shipper-only) */}
-        {item.incomingTags.length > 0 && (
-          <View style={styles.tagRow}>
-            {item.incomingTags.slice(0, 5).map((t) => (
-              <TagChip key={t.id} label={t.name} variant="shipper" />
+        {/* Incoming flags (shipper-only) */}
+        {item.incomingFlags.length > 0 && (
+          <View style={styles.flagRow}>
+            {item.incomingFlags.slice(0, 5).map((t) => (
+              <FlagChip key={t.id} label={t.name} variant="shipper" />
             ))}
-            {item.incomingTags.length > 5 && (
-              <Text style={styles.tagMore}>+{item.incomingTags.length - 5}</Text>
+            {item.incomingFlags.length > 5 && (
+              <Text style={styles.flagMore}>+{item.incomingFlags.length - 5}</Text>
             )}
           </View>
         )}
@@ -72,9 +72,9 @@ export default function ShipperBrowse() {
     queryFn: () => shipperBrowseApi.listDaters().then((r) => r.data as DaterProfileShipperDto[]),
   })
 
-  // Sort by incoming tag count descending (interest signal for shipper)
+  // Sort by incoming flag count descending (interest signal for shipper)
   const sorted = [...(data ?? [])]
-    .sort((a, b) => b.incomingTagCount - a.incomingTagCount)
+    .sort((a, b) => b.incomingFlagCount - a.incomingFlagCount)
     .filter((d) =>
       !search || d.displayName.toLowerCase().includes(search.toLowerCase())
     )
@@ -167,8 +167,8 @@ const styles = StyleSheet.create({
   scoreNum: { fontSize: 18, fontWeight: '800', color: Colors.shipperAccent },
   scoreLabel: { fontSize: 10, color: Colors.shipperAccent, textTransform: 'uppercase' },
   cardBio: { fontSize: 14, color: Colors.textSecondary, lineHeight: 20, marginBottom: Spacing.sm },
-  tagRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: Spacing.sm },
-  tagMore: { fontSize: 13, color: Colors.textMuted, alignSelf: 'center', marginLeft: 4 },
+  flagRow: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: Spacing.sm },
+  flagMore: { fontSize: 13, color: Colors.textMuted, alignSelf: 'center', marginLeft: 4 },
   statsRow: { flexDirection: 'row', gap: Spacing.md },
   stat: { fontSize: 12, color: Colors.textMuted },
 })

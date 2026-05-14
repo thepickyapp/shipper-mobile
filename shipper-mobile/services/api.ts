@@ -63,16 +63,16 @@ export const shipperBrowseApi = {
   getDater: (userId: string) => api.get(`/shipper/daters/${userId}`),
 }
 
-// ── Tags ─────────────────────────────────────────────────────
+// ── Flags ─────────────────────────────────────────────────────
 
-export const tagApi = {
-  getDictionary: () => api.get('/tags/dictionary'),
-  getMyOutgoing: () => api.get('/tags/my'),
-  getBankStatus: () => api.get('/tags/bank'),
-  placeTag: (toUserId: string, tagId: string) =>
-    api.post(`/tags/${toUserId}`, { tagId }),
-  removeTag: (toUserId: string, tagId: string) =>
-    api.delete(`/tags/${toUserId}/${tagId}`),
+export const flagApi = {
+  getDictionary: () => api.get('/flags/dictionary'),
+  getMyOutgoing: () => api.get('/flags/my'),
+  getBankStatus: () => api.get('/flags/bank'),
+  placeFlag: (toUserId: string, flagId: string) =>
+    api.post(`/flags/${toUserId}`, { flagId }),
+  removeFlag: (toUserId: string, flagId: string) =>
+    api.delete(`/flags/${toUserId}/${flagId}`),
 }
 
 // ── Suggestions ──────────────────────────────────────────────
