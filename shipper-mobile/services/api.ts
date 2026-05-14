@@ -38,6 +38,14 @@ export const daterProfileApi = {
   deletePhoto: (photoId: string) => api.delete(`/dater/profile/photos/${photoId}`),
 }
 
+// ── Dater Verification ────────────────────────────────────────
+
+export const daterVerificationApi = {
+  getStatus: () => api.get('/dater/verification/status'),
+  createCheckout: (successUrl: string, cancelUrl: string) =>
+    api.post('/dater/verification/checkout', { successUrl, cancelUrl }),
+}
+
 // ── Browse (dater-safe) ──────────────────────────────────────
 
 export const browseApi = {

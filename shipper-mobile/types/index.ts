@@ -5,6 +5,13 @@ export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'BANNED'
 export type SuggestionStatus = 'PENDING' | 'MATCHED' | 'REJECTED'
 export type DaterResponse = 'ACCEPTED' | 'REJECTED'
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
+export type DaterVerificationStatus =
+  | 'UNVERIFIED'
+  | 'PAYMENT_REQUIRED'
+  | 'PENDING_PAYMENT'
+  | 'PENDING_REVIEW'
+  | 'VERIFIED'
+  | 'REJECTED'
 
 export interface AuthResponse {
   token: string
@@ -43,6 +50,8 @@ export interface DaterProfileDto {
   education: string | null
   occupation: string | null
   photos: PhotoDto[]
+  verificationStatus?: DaterVerificationStatus
+  verifiedAt?: string | null
 }
 
 export interface DaterProfileShipperDto extends DaterProfileDto {
@@ -75,6 +84,23 @@ export interface FlagBankStatus {
   used: number
   max: number
   remaining: number
+}
+
+export interface DaterVerificationDto {
+  status: DaterVerificationStatus
+  checkoutUrl?: string | null
+  verifiedAt?: string | null
+  submittedAt?: string | null
+  paidAt?: string | null
+  rejectedAt?: string | null
+  rejectionReason?: string | null
+  priceLabel?: string | null
+}
+
+export interface VerificationCheckoutResponse {
+  checkoutUrl?: string | null
+  url?: string | null
+  sessionId?: string | null
 }
 
 export interface SuggestionDto {

@@ -79,7 +79,14 @@ export default function DaterDetail() {
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.name}>{profile.displayName}</Text>
+          <View style={styles.nameRow}>
+            <Text style={styles.name}>{profile.displayName}</Text>
+            {profile.verificationStatus === 'VERIFIED' && (
+              <View style={styles.verifiedPill}>
+                <Text style={styles.verifiedText}>Verified</Text>
+              </View>
+            )}
+          </View>
           {profile.location && <Text style={styles.location}>📍 {profile.location}</Text>}
         </View>
 
@@ -196,7 +203,15 @@ const styles = StyleSheet.create({
   heroPlaceholder: { backgroundColor: Colors.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
   heroInitial: { fontSize: 80, fontWeight: '800', color: Colors.primary },
   header: { padding: Spacing.lg, paddingBottom: Spacing.md },
+  nameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
   name: { fontSize: 28, fontWeight: '800', color: Colors.text },
+  verifiedPill: {
+    borderRadius: Radii.full,
+    backgroundColor: '#E7F8EF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  verifiedText: { fontSize: 11, color: Colors.success, fontWeight: '800', textTransform: 'uppercase' },
   location: { fontSize: 15, color: Colors.textSecondary, marginTop: 4 },
   bioLabel: { fontSize: 12, fontWeight: '700', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 6 },
   bio: { fontSize: 16, color: Colors.text, lineHeight: 24 },
