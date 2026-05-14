@@ -52,6 +52,7 @@ export default function DaterLayout() {
         }}
       />
       <Tabs.Screen name="setup" options={{ href: null }} />
+      <Tabs.Screen name="verification" options={{ href: null, title: 'Verification' }} />
       <Tabs.Screen name="[userId]" options={{ href: null, title: 'Profile' }} />
     </Tabs>
   )

@@ -62,7 +62,14 @@ export default function ShipperDaterDetail() {
 
         {/* Header */}
         <View style={styles.header}>
-          <Text style={styles.name}>{profile.displayName}</Text>
+          <View style={styles.nameRow}>
+            <Text style={styles.name}>{profile.displayName}</Text>
+            {profile.verificationStatus === 'VERIFIED' && (
+              <View style={styles.verifiedPill}>
+                <Text style={styles.verifiedText}>Verified</Text>
+              </View>
+            )}
+          </View>
           {profile.location && <Text style={styles.location}>📍 {profile.location}</Text>}
         </View>
 
@@ -195,7 +202,15 @@ const styles = StyleSheet.create({
   },
   heroInitial: { fontSize: 80, fontWeight: '800', color: Colors.shipperAccent },
   header: { padding: Spacing.lg, paddingBottom: Spacing.sm },
+  nameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.sm },
   name: { fontSize: 26, fontWeight: '800', color: Colors.text },
+  verifiedPill: {
+    borderRadius: Radii.full,
+    backgroundColor: '#E7F8EF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  verifiedText: { fontSize: 11, color: Colors.success, fontWeight: '800', textTransform: 'uppercase' },
   location: { fontSize: 14, color: Colors.textSecondary, marginTop: 4 },
   statsRow: {
     flexDirection: 'row',

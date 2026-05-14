@@ -27,7 +27,14 @@ function DaterShipperCard({
             <Text style={styles.avatarText}>{item.displayName[0]?.toUpperCase()}</Text>
           </View>
           <View style={styles.cardInfo}>
-            <Text style={styles.cardName}>{item.displayName}</Text>
+            <View style={styles.cardNameRow}>
+              <Text style={styles.cardName}>{item.displayName}</Text>
+              {item.verificationStatus === 'VERIFIED' && (
+                <View style={styles.verifiedPill}>
+                  <Text style={styles.verifiedText}>Verified</Text>
+                </View>
+              )}
+            </View>
             {item.location && <Text style={styles.cardSub}>{item.location}</Text>}
           </View>
           {/* Flag score pill */}
@@ -155,7 +162,15 @@ const styles = StyleSheet.create({
     color: Colors.shipperAccent,
   },
   cardInfo: { flex: 1 },
+  cardNameRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: Spacing.xs },
   cardName: { fontSize: 17, fontWeight: '700', color: Colors.text },
+  verifiedPill: {
+    borderRadius: Radii.full,
+    backgroundColor: '#E7F8EF',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  verifiedText: { fontSize: 9, color: Colors.success, fontWeight: '800', textTransform: 'uppercase' },
   cardSub: { fontSize: 13, color: Colors.textSecondary, marginTop: 2 },
   scorePill: {
     alignItems: 'center',
