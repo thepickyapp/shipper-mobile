@@ -5,18 +5,27 @@ export type AccountStatus = 'ACTIVE' | 'SUSPENDED' | 'BANNED'
 export type SuggestionStatus = 'PENDING' | 'MATCHED' | 'REJECTED'
 export type DaterResponse = 'ACCEPTED' | 'REJECTED'
 export type ReportStatus = 'OPEN' | 'RESOLVED' | 'DISMISSED'
-export type DaterVerificationStatus =
-  | 'UNVERIFIED'
-  | 'PAYMENT_REQUIRED'
-  | 'PENDING_PAYMENT'
-  | 'PENDING_REVIEW'
-  | 'VERIFIED'
-  | 'REJECTED'
-export type DaterSubscriptionStatus =
-  | 'INACTIVE'
-  | 'INCOMPLETE'
+export type SubscriberState =
+  | 'FREE'
+  | 'COMPLETE_PAYMENT'
+  | 'COMPLETE_VERIFICATION'
+  | 'AWAITING_PROVIDER_CONFIGURATION'
   | 'ACTIVE'
-  | 'PAST_DUE'
+export type PurchaseProvider = 'APPLE' | 'GOOGLE'
+export type PurchaseStatus =
+  | 'PENDING_STORE_PURCHASE'
+  | 'PENDING_PROVIDER_VALIDATION'
+  | 'PAYMENT_CONFIRMED'
+  | 'ACTIVE'
+  | 'EXPIRED'
+  | 'CANCELED'
+  | 'REVOKED'
+export type IdentityVerificationStatus =
+  | 'REQUIRES_PAYMENT'
+  | 'REQUIRES_PROVIDER_CONFIGURATION'
+  | 'PENDING'
+  | 'VERIFIED'
+  | 'FAILED'
   | 'CANCELED'
 
 export interface AuthResponse {
@@ -56,8 +65,7 @@ export interface DaterProfileDto {
   education: string | null
   occupation: string | null
   photos: PhotoDto[]
-  verificationStatus?: DaterVerificationStatus
-  verifiedAt?: string | null
+  verifiedSubscriber: boolean
 }
 
 export interface DaterProfileShipperDto extends DaterProfileDto {
@@ -92,24 +100,47 @@ export interface FlagBankStatus {
   remaining: number
 }
 
-export interface DaterVerificationDto {
-  status: DaterVerificationStatus
-  subscriptionStatus?: DaterSubscriptionStatus | null
-  checkoutUrl?: string | null
-  verifiedAt?: string | null
-  submittedAt?: string | null
-  paidAt?: string | null
-  currentPeriodEnd?: string | null
-  rejectedAt?: string | null
-  rejectionReason?: string | null
-  priceLabel?: string | null
-  subscriptionLabel?: string | null
+export interface SubscriptionPurchaseDto {
+  id: string
+  provider: PurchaseProvider
+  productId: string
+  providerTransactionId: string | null
+  originalTransactionId: string | null
+  status: PurchaseStatus
+  currentPeriodEndsAt: string | null
+  createdAt: string
+  updatedAt: string
 }
 
-export interface VerificationCheckoutResponse {
-  checkoutUrl?: string | null
-  url?: string | null
-  sessionId?: string | null
+export interface IdentityVerificationDto {
+  id: string
+  provider: 'STRIPE'
+  status: IdentityVerificationStatus
+  providerSessionId: string | null
+  clientSecret: string | null
+  verificationUrl: string | null
+  lastError: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface SubscriberStatusResponse {
+  userId: string
+  state: SubscriberState
+  verifiedSubscriber: boolean
+  purchase: SubscriptionPurchaseDto | null
+  identityVerification: IdentityVerificationDto | null
+  nextAction: string
+}
+
+export interface StartSubscriptionPurchaseResponse {
+  purchase: SubscriptionPurchaseDto
+  nextAction: string
+}
+
+export interface StartIdentityVerificationResponse {
+  identityVerification: IdentityVerificationDto
+  nextAction: string
 }
 
 export interface SuggestionDto {
