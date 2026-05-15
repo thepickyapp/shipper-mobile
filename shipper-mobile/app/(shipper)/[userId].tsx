@@ -64,7 +64,7 @@ export default function ShipperDaterDetail() {
         <View style={styles.header}>
           <View style={styles.nameRow}>
             <Text style={styles.name}>{profile.displayName}</Text>
-            {profile.verificationStatus === 'VERIFIED' && (
+            {profile.verifiedSubscriber && (
               <View style={styles.verifiedPill}>
                 <Text style={styles.verifiedText}>Verified</Text>
               </View>

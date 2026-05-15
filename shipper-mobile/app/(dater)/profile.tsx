@@ -2,24 +2,22 @@
 import { View, Text, StyleSheet, ScrollView } from 'react-native'
 import { router } from 'expo-router'
 import { useQuery } from '@tanstack/react-query'
-import { daterProfileApi, daterVerificationApi } from '../../services/api'
+import { daterProfileApi, subscriberApi } from '../../services/api'
 import { clearAuth } from '../../store/auth'
 import { Card, Button, Screen, Divider } from '../../components/ui'
 import { Colors, Spacing } from '../../constants/theme'
-import { DaterProfileDto, DaterVerificationDto, DaterVerificationStatus } from '../../types'
+import { DaterProfileDto, SubscriberState, SubscriberStatusResponse } from '../../types'
 
-function verificationLabel(status?: DaterVerificationStatus) {
-  switch (status) {
-    case 'VERIFIED':
-      return 'Verified'
-    case 'PENDING_REVIEW':
+function subscriberLabel(state?: SubscriberState, verifiedSubscriber?: boolean) {
+  if (verifiedSubscriber) return 'Verified'
+  switch (state) {
+    case 'COMPLETE_VERIFICATION':
       return 'In review'
-    case 'PENDING_PAYMENT':
+    case 'COMPLETE_PAYMENT':
       return 'Payment pending'
-    case 'REJECTED':
-      return 'Needs attention'
-    case 'PAYMENT_REQUIRED':
-    case 'UNVERIFIED':
+    case 'AWAITING_PROVIDER_CONFIGURATION':
+      return 'Unavailable'
+    case 'FREE':
     default:
       return 'Not verified'
   }
@@ -32,8 +30,8 @@ export default function DaterProfile() {
   })
 
   const { data: verification } = useQuery({
-    queryKey: ['dater-verification'],
-    queryFn: () => daterVerificationApi.getStatus().then((r) => r.data as DaterVerificationDto),
+    queryKey: ['subscriber-status'],
+    queryFn: () => subscriberApi.getStatus().then((r) => r.data as SubscriberStatusResponse),
   })
 
   const logout = async () => {
@@ -41,8 +39,7 @@ export default function DaterProfile() {
     router.replace('/(auth)/welcome')
   }
 
-  const verificationStatus = verification?.status ?? data?.verificationStatus
-  const isVerified = verificationStatus === 'VERIFIED'
+  const isVerified = verification?.verifiedSubscriber ?? data?.verifiedSubscriber ?? false
 
   return (
     <Screen>
@@ -64,12 +61,12 @@ export default function DaterProfile() {
               <Text style={styles.verificationSub}>
                 {isVerified
                   ? 'Your subscription is active and your verified badge is showing.'
-                  : 'Subscribe to start verification. Subscription requires approval.'}
+                  : 'Subscriber status requires store payment plus identity verification.'}
               </Text>
             </View>
             <View style={[styles.statusPill, isVerified && styles.statusPillVerified]}>
               <Text style={[styles.statusText, isVerified && styles.statusTextVerified]}>
-                {verificationLabel(verificationStatus)}
+                {subscriberLabel(verification?.state, isVerified)}
               </Text>
             </View>
           </View>

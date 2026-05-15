@@ -35,7 +35,7 @@ export default function Browse() {
             displayName={item.displayName}
             bio={item.bio}
             photos={item.photos}
-            badge={item.verificationStatus === 'VERIFIED' ? 'Verified' : undefined}
+            badge={item.verifiedSubscriber ? 'Verified' : undefined}
             badgeColor={Colors.success}
             onPress={() => router.push(`/(dater)/${item.userId}`)}
           />

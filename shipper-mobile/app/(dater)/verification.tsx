@@ -1,182 +1,245 @@
 // app/(dater)/verification.tsx
-import { useEffect } from 'react'
-import { Alert, Linking as NativeLinking, StyleSheet, Text, View } from 'react-native'
-import * as Linking from 'expo-linking'
-import { useLocalSearchParams } from 'expo-router'
+import { Alert, Linking, Platform, StyleSheet, Text, View } from 'react-native'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { daterVerificationApi } from '../../services/api'
-import { DaterVerificationDto, DaterVerificationStatus, VerificationCheckoutResponse } from '../../types'
+import { subscriberApi } from '../../services/api'
+import {
+  PurchaseProvider,
+  StartIdentityVerificationResponse,
+  StartSubscriptionPurchaseResponse,
+  SubscriberState,
+  SubscriberStatusResponse,
+} from '../../types'
 import { Button, Card, Screen } from '../../components/ui'
 import { Colors, Radii, Spacing } from '../../constants/theme'
 
-const SUCCESS_URL = Linking.createURL('/verification', {
-  queryParams: { verificationResult: 'success' },
-})
-const CANCEL_URL = Linking.createURL('/verification', {
-  queryParams: { verificationResult: 'cancelled' },
-})
+const SUBSCRIPTION_PRODUCT_ID =
+  process.env.EXPO_PUBLIC_VERIFIED_SUBSCRIBER_PRODUCT_ID ?? 'verified_subscriber_monthly'
 
-function statusCopy(status?: DaterVerificationStatus) {
-  switch (status) {
-    case 'VERIFIED':
+function storeProvider(): PurchaseProvider | null {
+  if (Platform.OS === 'ios') return 'APPLE'
+  if (Platform.OS === 'android') return 'GOOGLE'
+  return null
+}
+
+function statusCopy(state?: SubscriberState) {
+  switch (state) {
+    case 'ACTIVE':
       return {
         title: 'You are verified and subscribed',
-        body: 'Your active subscription keeps verification enabled, so your profile shows a verified badge to other daters and shippers.',
-        badge: 'Verified',
-        cta: 'Verified',
+        body: 'Your active subscriber entitlement keeps verification enabled, so your profile shows a verified badge.',
+        badge: 'Active',
+        cta: 'Active',
       }
-    case 'PENDING_REVIEW':
+    case 'COMPLETE_VERIFICATION':
       return {
-        title: 'Verification is in review',
-        body: 'Your subscription payment is active. We will update your profile once verification review is finished.',
-        badge: 'In review',
+        title: 'Complete identity verification',
+        body: 'Your subscription payment is confirmed. Start Stripe Identity verification to activate your verified subscriber badge.',
+        badge: 'Payment complete',
+        cta: 'Start Verification',
+      }
+    case 'COMPLETE_PAYMENT':
+      return {
+        title: 'Finish your store purchase',
+        body: 'The backend created a subscriber purchase intent. Complete and confirm the Apple/Google in-app purchase to unlock identity verification.',
+        badge: 'Payment needed',
+        cta: 'Waiting for Store Purchase',
+      }
+    case 'AWAITING_PROVIDER_CONFIGURATION':
+      return {
+        title: 'Verification is unavailable',
+        body: 'Stripe Identity is not configured on the backend yet. Your subscription can continue once verification is available.',
+        badge: 'Config needed',
         cta: 'Refresh Status',
       }
-    case 'PENDING_PAYMENT':
-      return {
-        title: 'Subscription payment pending',
-        body: 'Finish checkout to activate your subscription and begin verification review.',
-        badge: 'Subscription pending',
-        cta: 'Continue Subscription',
-      }
-    case 'REJECTED':
-      return {
-        title: 'Verification needs attention',
-        body: 'Your last verification attempt was not approved. A subscription requires verification, so restart the process when you are ready.',
-        badge: 'Needs attention',
-        cta: 'Restart Subscription',
-      }
-    case 'PAYMENT_REQUIRED':
-    case 'UNVERIFIED':
+    case 'FREE':
     default:
       return {
         title: 'Subscribe to get verified',
-        body: 'Verification and payment are tied together. To be verified, you must subscribe; to stay subscribed, your profile must complete verification.',
-        badge: 'Not subscribed',
-        cta: 'Start Subscription',
+        body: 'Verification and payment are tied together. Subscribe first, then complete identity verification to activate the verified badge.',
+        badge: 'Free',
+        cta: 'Start Store Purchase',
       }
   }
 }
 
 export default function DaterVerification() {
-  const params = useLocalSearchParams<{ verificationResult?: string }>()
   const qc = useQueryClient()
+  const provider = storeProvider()
 
   const { data, isFetching, refetch } = useQuery({
-    queryKey: ['dater-verification'],
-    queryFn: () => daterVerificationApi.getStatus().then((r) => r.data as DaterVerificationDto),
+    queryKey: ['subscriber-status'],
+    queryFn: () => subscriberApi.getStatus().then((r) => r.data as SubscriberStatusResponse),
   })
 
-  useEffect(() => {
-    if (params.verificationResult === 'success') {
-      qc.invalidateQueries({ queryKey: ['my-dater-profile'] })
-      qc.invalidateQueries({ queryKey: ['daters'] })
-      qc.invalidateQueries({ queryKey: ['shipper-daters'] })
-      refetch()
-      Alert.alert('Subscription started', 'We are refreshing your verification status.')
-    } else if (params.verificationResult === 'cancelled') {
-      Alert.alert('Checkout cancelled', 'You can restart the subscription and verification process whenever you are ready.')
-    }
-  }, [params.verificationResult, qc, refetch])
+  const invalidateSubscriberState = () => {
+    qc.invalidateQueries({ queryKey: ['subscriber-status'] })
+    qc.invalidateQueries({ queryKey: ['my-dater-profile'] })
+    qc.invalidateQueries({ queryKey: ['daters'] })
+    qc.invalidateQueries({ queryKey: ['shipper-daters'] })
+  }
 
-  const checkout = useMutation({
-    mutationFn: () =>
-      daterVerificationApi
-        .createCheckout(SUCCESS_URL, CANCEL_URL)
-        .then((r) => r.data as VerificationCheckoutResponse),
-    onSuccess: async (result) => {
-      const checkoutUrl = result.checkoutUrl ?? result.url
-      if (!checkoutUrl) {
-        Alert.alert('Subscription unavailable', 'The server did not return a checkout link.')
-        return
-      }
-      await NativeLinking.openURL(checkoutUrl)
+  const startPurchase = useMutation({
+    mutationFn: () => {
+      if (!provider) throw new Error('Subscriptions are available only on iOS and Android.')
+      return subscriberApi
+        .startPurchase(provider, SUBSCRIPTION_PRODUCT_ID)
+        .then((r) => r.data as StartSubscriptionPurchaseResponse)
+    },
+    onSuccess: (result) => {
+      invalidateSubscriberState()
+      refetch()
+      Alert.alert(
+        'Purchase intent created',
+        result.nextAction || 'Complete the store purchase and confirm it with the backend.'
+      )
     },
     onError: (e: any) => {
-      Alert.alert('Error', e.response?.data?.message ?? 'Could not start subscription checkout')
+      Alert.alert('Error', e.response?.data?.message ?? e.message ?? 'Could not start subscription purchase')
     },
   })
 
-  const copy = statusCopy(data?.status)
-  const isVerified = data?.status === 'VERIFIED'
-  const isInReview = data?.status === 'PENDING_REVIEW'
-  const shouldRefresh = isVerified || isInReview
+  const startVerification = useMutation({
+    mutationFn: () =>
+      subscriberApi
+        .startVerification()
+        .then((r) => r.data as StartIdentityVerificationResponse),
+    onSuccess: async (result) => {
+      invalidateSubscriberState()
+      refetch()
+      const verificationUrl = result.identityVerification.verificationUrl
+      if (verificationUrl) {
+        await Linking.openURL(verificationUrl)
+        return
+      }
+      Alert.alert('Verification started', result.nextAction)
+    },
+    onError: (e: any) => {
+      Alert.alert('Error', e.response?.data?.message ?? 'Could not start identity verification')
+    },
+  })
+
+  const copy = statusCopy(data?.state)
+  const isActive = data?.state === 'ACTIVE'
+  const canStartPurchase = data?.state === undefined || data.state === 'FREE'
+  const canStartVerification = data?.state === 'COMPLETE_VERIFICATION'
+  const canRefreshOnly =
+    isActive ||
+    data?.state === 'COMPLETE_PAYMENT' ||
+    data?.state === 'AWAITING_PROVIDER_CONFIGURATION'
 
   const handlePrimary = () => {
-    if (shouldRefresh) {
-      refetch()
+    if (canStartPurchase) {
+      startPurchase.mutate()
       return
     }
-    checkout.mutate()
+    if (canStartVerification) {
+      startVerification.mutate()
+      return
+    }
+    if (canRefreshOnly) {
+      invalidateSubscriberState()
+      refetch()
+    }
   }
+
+  const primaryLoading = startPurchase.isPending || startVerification.isPending || isFetching
+  const primaryDisabled = isActive || data?.state === 'COMPLETE_PAYMENT' || !provider
 
   return (
     <Screen>
       <View style={styles.container}>
-        <Text style={styles.title}>Profile Verification</Text>
+        <Text style={styles.title}>Verified Subscriber</Text>
         <Text style={styles.sub}>
-          Verification is included with the dater subscription and is required for subscribed status.
+          Subscriber status requires both store payment and identity verification.
         </Text>
 
         <Card style={styles.heroCard}>
-          <View style={[styles.statusPill, isVerified && styles.statusPillVerified]}>
-            <Text style={[styles.statusText, isVerified && styles.statusTextVerified]}>
+          <View style={[styles.statusPill, isActive && styles.statusPillVerified]}>
+            <Text style={[styles.statusText, isActive && styles.statusTextVerified]}>
               {copy.badge}
             </Text>
           </View>
           <Text style={styles.cardTitle}>{copy.title}</Text>
           <Text style={styles.cardBody}>{copy.body}</Text>
 
-          {(data?.subscriptionLabel || data?.priceLabel) && (
-            <View style={styles.priceRow}>
-              <Text style={styles.priceLabel}>Subscription</Text>
-              <Text style={styles.priceValue}>{data.subscriptionLabel ?? data.priceLabel}</Text>
-            </View>
+          <View style={styles.metaRow}>
+            <Text style={styles.metaLabel}>Backend state</Text>
+            <Text style={styles.metaValue}>{data?.state?.replaceAll('_', ' ') ?? 'Loading'}</Text>
+          </View>
+
+          <View style={styles.metaRow}>
+            <Text style={styles.metaLabel}>Product</Text>
+            <Text style={styles.metaValue}>{SUBSCRIPTION_PRODUCT_ID}</Text>
+          </View>
+
+          {data?.purchase && (
+            <>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Purchase provider</Text>
+                <Text style={styles.metaValue}>{data.purchase.provider}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Purchase status</Text>
+                <Text style={styles.metaValue}>{data.purchase.status.replaceAll('_', ' ')}</Text>
+              </View>
+              {data.purchase.currentPeriodEndsAt && (
+                <View style={styles.metaRow}>
+                  <Text style={styles.metaLabel}>Renews through</Text>
+                  <Text style={styles.metaValue}>
+                    {new Date(data.purchase.currentPeriodEndsAt).toLocaleDateString()}
+                  </Text>
+                </View>
+              )}
+            </>
           )}
 
-          {data?.subscriptionStatus && (
+          {data?.identityVerification && (
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Subscription status</Text>
-              <Text style={styles.metaValue}>{data.subscriptionStatus.replace('_', ' ')}</Text>
+              <Text style={styles.metaLabel}>Verification status</Text>
+              <Text style={styles.metaValue}>
+                {data.identityVerification.status.replaceAll('_', ' ')}
+              </Text>
             </View>
           )}
 
-          {data?.currentPeriodEnd && (
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Renews through</Text>
-              <Text style={styles.metaValue}>{new Date(data.currentPeriodEnd).toLocaleDateString()}</Text>
-            </View>
-          )}
-
-          {data?.rejectionReason && (
+          {data?.nextAction && (
             <View style={styles.notice}>
-              <Text style={styles.noticeLabel}>Reason</Text>
-              <Text style={styles.noticeText}>{data.rejectionReason}</Text>
+              <Text style={styles.noticeLabel}>Next action</Text>
+              <Text style={styles.noticeText}>{data.nextAction}</Text>
+            </View>
+          )}
+
+          {!provider && (
+            <View style={styles.notice}>
+              <Text style={styles.noticeLabel}>Native purchase required</Text>
+              <Text style={styles.noticeText}>
+                Apple/Google subscriptions are available from iOS or Android builds, not web.
+              </Text>
             </View>
           )}
 
           <Button
             label={copy.cta}
             onPress={handlePrimary}
-            loading={checkout.isPending || isFetching}
-            disabled={isVerified}
+            loading={primaryLoading}
+            disabled={primaryDisabled}
             style={styles.primaryButton}
           />
         </Card>
 
         <Card style={styles.infoCard}>
           <Text style={styles.infoTitle}>How subscription verification works</Text>
-          <Text style={styles.infoItem}>1. Start the dater verification subscription through secure checkout.</Text>
-          <Text style={styles.infoItem}>2. Subscription payment unlocks the verification review.</Text>
-          <Text style={styles.infoItem}>3. Your subscription stays valid only while your dater profile is verified.</Text>
-          <Text style={styles.infoItem}>4. Verified subscribers show a verified badge on their profile.</Text>
+          <Text style={styles.infoItem}>1. Create a backend subscriber purchase intent.</Text>
+          <Text style={styles.infoItem}>2. Complete and confirm the Apple/Google in-app purchase.</Text>
+          <Text style={styles.infoItem}>3. Start Stripe Identity verification after payment is confirmed.</Text>
+          <Text style={styles.infoItem}>4. Backend activates the verified subscriber entitlement after both pass.</Text>
         </Card>
 
         <Button
           label="Refresh Status"
           variant="ghost"
           onPress={() => {
-            qc.invalidateQueries({ queryKey: ['dater-verification'] })
+            invalidateSubscriberState()
             refetch()
           }}
           disabled={isFetching}

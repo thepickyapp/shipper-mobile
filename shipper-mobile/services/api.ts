@@ -38,12 +38,14 @@ export const daterProfileApi = {
   deletePhoto: (photoId: string) => api.delete(`/dater/profile/photos/${photoId}`),
 }
 
-// ── Dater Verification ────────────────────────────────────────
+// ── Paid Subscriber Verification ───────────────────────────────
 
-export const daterVerificationApi = {
-  getStatus: () => api.get('/dater/verification/status'),
-  createCheckout: (successUrl: string, cancelUrl: string) =>
-    api.post('/dater/verification/checkout', { successUrl, cancelUrl }),
+export const subscriberApi = {
+  getStatus: () => api.get('/subscriber/status'),
+  startPurchase: (provider: 'APPLE' | 'GOOGLE', productId: string) =>
+    api.post('/subscriber/purchase-intents', { provider, productId }),
+  confirmPurchase: (data: object) => api.post('/subscriber/purchases/confirm', data),
+  startVerification: () => api.post('/subscriber/verification-sessions'),
 }
 
 // ── Browse (dater-safe) ──────────────────────────────────────

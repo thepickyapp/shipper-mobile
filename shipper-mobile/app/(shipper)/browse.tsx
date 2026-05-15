@@ -29,7 +29,7 @@ function DaterShipperCard({
           <View style={styles.cardInfo}>
             <View style={styles.cardNameRow}>
               <Text style={styles.cardName}>{item.displayName}</Text>
-              {item.verificationStatus === 'VERIFIED' && (
+              {item.verifiedSubscriber && (
                 <View style={styles.verifiedPill}>
                   <Text style={styles.verifiedText}>Verified</Text>
                 </View>
